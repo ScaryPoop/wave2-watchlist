@@ -77,7 +77,7 @@ function client(D) {
   function draw() {
     if (!cur) return; var b = D[cur.tv]; if (!b) { box.innerHTML = 'ไม่มีข้อมูลกราฟ'; return; }
     var dark = matchMedia('(prefers-color-scheme:dark)').matches, fg = dark ? '#dfe6ee' : '#243040', grid = dark ? '#2a323a' : '#e6e9ec';
-    box.innerHTML = '<div class="top"><b>' + cur.name + ' · รายวัน</b><a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(cur.tv) + '">เปิดใน TradingView ↗</a></div><canvas></canvas><div class="lg">เส้นส้ม = EMA34 · จุด 0 / 1 / 2 = จุดเริ่ม, ยอด Wave 1, ต่ำสุด Wave 2 ที่ตัวกรองเลือก · เส้นประ = Fibonacci 38.2 / 50 / 61.8 / 78.6% · ราคาจาก Yahoo Finance</div>';
+    box.innerHTML = '<div class="top"><b>' + cur.name + ' · รายวัน</b><span class="lg">' + (b.st === 2 ? 'เข้าข่าย Wave 2' : 'ไม่เข้าข่าย: ' + (b.why || '-') + ' (ไม่วาดจุด 0/1/2)') + '</span><a target="_blank" rel="noopener" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(cur.tv) + '">เปิดใน TradingView ↗</a></div><canvas></canvas><div class="lg">เส้นส้ม = EMA34 · จุด 0 / 1 / 2 = จุดเริ่ม, ยอด Wave 1, ต่ำสุด Wave 2 (วาดเฉพาะตัวที่เข้าข่าย) · เส้นประ = Fibonacci 38.2 / 50 / 61.8 / 78.6% · ราคาจาก Yahoo Finance</div>';
     var cv = box.querySelector('canvas'), dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr;
     var g = cv.getContext('2d'); g.scale(dpr, dpr); g.font = '11px system-ui,sans-serif';
     var n = b.c.length, padR = 58, padB = 20, padT = 8, pw = W - padR, ph = H - padB - padT, lo = Infinity, hi = -Infinity, i;
@@ -111,7 +111,7 @@ for (const [y, tv, name, group, g] of T) {
   try { const B = await load(y), a = analyze(B, g), n = B.c.length; let s = Math.max(0, n - 260);
     if (a.L0) { const i0 = B.d.indexOf(a.L0[0]); if (i0 >= 0) s = Math.max(0, Math.min(s, i0 - 10), n - 420); }
     const rd = x => +x.toPrecision(6);
-    a.bars = { d: B.d.slice(s), o: B.o.slice(s).map(rd), h: B.h.slice(s).map(rd), l: B.l.slice(s).map(rd), c: B.c.slice(s).map(rd), m: a.L0 ? [a.L0, a.H1, a.L2] : null, st: a.st };
+    a.bars = { d: B.d.slice(s), o: B.o.slice(s).map(rd), h: B.h.slice(s).map(rd), l: B.l.slice(s).map(rd), c: B.c.slice(s).map(rd), m: a.st === 2 ? [a.L0, a.H1, a.L2] : null, st: a.st, why: a.why };
     rows.push({ y, tv, name, group, g, ...a }); }
   catch (e) { rows.push({ y, tv, name, group, g, err: String(e.message || e) }); }
   await new Promise(r => setTimeout(r, 300));
